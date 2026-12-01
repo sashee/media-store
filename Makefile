@@ -1,17 +1,17 @@
 SHELL := bash
 
 # Two kinds of targets:
-# - hermetic ones (check, package) go through nix-build (nix/default.nix), in the Nix sandbox;
-# - the development loop (test, e2e, run, …) runs inside the nix shell (shell.nix). --pure keeps host
-#   libraries out of Chromium's way. Already inside `nix-shell`? Then the commands run directly.
+# - hermetic ones (check, package, deps) build the flake's outputs, in the Nix sandbox;
+# - the development loop (test, e2e, run, …) runs inside the flake's dev shell. --ignore-env keeps the host's
+#   environment (and its libraries) out of Chromium's way. Already inside `nix develop`? Then the commands run directly.
 ifdef IN_NIX_SHELL
 RUN := bash -c
 else
-RUN := nix-shell --pure shell.nix --run
+RUN := nix develop --ignore-env --keep-env-var HOME --keep-env-var TERM --command bash -c
 endif
-NIX_BUILD := nix-build --max-jobs auto
+NIX := nix --print-build-logs --max-jobs auto
 
-# The backend and the SDK come from e2ee-store, as pinned in nix/e2ee-store.nix (`make deps` builds them). To
+# The backend and the SDK come from e2ee-store, as flake.lock pins it (`make deps` builds them). To
 # work on e2ee-store at the same time, point these at its checkout instead, e.g.
 #   make run BACKEND=../e2ee-store/backend/target/debug/backend SDK=../e2ee-store/sdk/src
 # (after `make -C ../e2ee-store build`).
@@ -23,25 +23,25 @@ PORT ?= 8081
 
 .PHONY: all check package deps test test-web e2e run iroh user setup-token
 
-# Everything, hermetic: both packages, the frontend's unit tests, the browser tests, the VM test, and the e2ee-store
-# checks this repository reruns (its SDK's tests and its S3 VM test), in the Nix sandbox. This is what CI runs.
+# Every flake check, in the Nix sandbox: the frontend's unit tests, the browser tests, the VM test, and e2ee-store's
+# own (the backend and its Rust suite, its SDK's tests, its VM tests). This is what CI runs, on each system.
 all: check
 
 check:
-	$(NIX_BUILD) nix --no-out-link
+	$(NIX) flake check
 
-# Just the packages (building the backend still runs the Rust suite). result/ and result-2/ link to them.
+# Just the packages (building the backend still runs the Rust suite). result/ and result-1/ link to them.
 package:
-	$(NIX_BUILD) nix -A backend -A web
+	$(NIX) build .#backend .#web
 
 # The backend at data/backend and the SDK at data/sdk, built by Nix; web/public/sdk links to the SDK, so the
 # backend serves web/public as it is.
 deps:
 ifeq ($(BACKEND),$(DEFAULT_BACKEND))
-	$(NIX_BUILD) nix -A backend -o data/backend
+	$(NIX) build .#backend -o data/backend
 endif
 ifeq ($(SDK),$(DEFAULT_SDK))
-	$(NIX_BUILD) nix -A sdk -o data/sdk
+	$(NIX) build .#sdk -o data/sdk
 endif
 	ln -sfn $(abspath $(SDK)) web/public/sdk
 
@@ -64,9 +64,9 @@ run: deps
 	$(RUN) 'BACKEND=$(BACKEND) dev/run.sh $(PORT)'
 
 # Exposes ./data/backend.sock over iroh for the Android app; run it next to `make run`. Prints the
-# ticket to paste into the app.
+# ticket to paste into the app. The tunnel tools are sashee/iroh-pipe's, as flake.lock pins it.
 iroh:
-	nix-build nix/iroh-ssh.nix -o data/iroh-ssh
+	$(NIX) build .#iroh-pipe -o data/iroh-pipe
 	dev/iroh.sh
 
 # make user NAME=alice — prints a setup token; open http://localhost:$(PORT)/#setup=<token>
