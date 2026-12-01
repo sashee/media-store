@@ -53,21 +53,39 @@
 
       packages = forAllSystems packagesFor;
 
-      # media-store's checks and e2ee-store's (as e2ee-store-*), all with this flake's nixpkgs. With
-      # `inputs.media-store.inputs.nixpkgs.follows`, a host builds every one of them with its own nixpkgs.
-      checks = forAllSystems (
+      # media-store's checks and e2ee-store's (as e2ee-store-*), all built with the given package set. For a
+      # host that deploys the module with a nixpkgs this flake does not follow -- one machine's own pin --
+      # and so has to test it with that nixpkgs too: `checks` below pins them to this flake's lock.
+      #
+      # e2ee-store's part is rebuilt from its files rather than taken from its `packages` and `checks`,
+      # which are built with its own nixpkgs input. They are the same files the module builds the backend
+      # and SDK from (e2ee-store's nix/lib.nix), so with the same package set these are the derivations a
+      # host deploys.
+      lib.checksFor =
         pkgs:
         let
-          system = pkgs.stdenv.hostPlatform.system;
+          e2ee = {
+            backend = pkgs.callPackage "${e2ee-store}/backend/package.nix" { };
+            sdk = pkgs.callPackage "${e2ee-store}/sdk/package.nix" { };
+          };
         in
         import ./nix/checks.nix {
           inherit pkgs;
-          inherit (self.packages.${system}) backend sdk web;
+          inherit (e2ee) backend sdk;
+          web = pkgs.callPackage ./web/package.nix { inherit (e2ee) sdk; };
           inherit (e2ee-store.lib) instanceTest;
           module = self.nixosModules.default;
         }
-        // lib.mapAttrs' (name: lib.nameValuePair "e2ee-store-${name}") e2ee-store.checks.${system}
-      );
+        // lib.mapAttrs' (name: lib.nameValuePair "e2ee-store-${name}") (
+          e2ee
+          // import "${e2ee-store}/nix/checks.nix" {
+            inherit pkgs;
+            inherit (e2ee) backend;
+          }
+        );
+
+      # checksFor with this flake's nixpkgs.
+      checks = forAllSystems self.lib.checksFor;
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
