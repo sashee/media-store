@@ -2,7 +2,7 @@
   description = "media-store: a web-based media library with end-to-end encryption, on e2ee-store";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # The backend, the SDK and the NixOS module's building blocks. It follows nixpkgs, so its packages and its checks
     # (which run here too) are built with this flake's nixpkgs, and so with a host's that this flake follows.
     e2ee-store = {
