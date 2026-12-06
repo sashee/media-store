@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796350782,
-        "narHash": "sha256-DTvBXK0zSpVphQFwnKN0gVsaGVmaJVVTg86X6LEZ854=",
+        "lastModified": 1796462374,
+        "narHash": "sha256-BWTZWOJf69X09kwnExKMVf0EOvtSeX92iUiQywy31Y8=",
         "owner": "sashee",
         "repo": "e2ee-store",
-        "rev": "0cb9a44f6422fbfa5c63d548336af2b3007a4685",
+        "rev": "aee17db847ddb1114df8f727150f8659c579ac80",
         "type": "github"
       },
       "original": {
