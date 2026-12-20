@@ -14,7 +14,8 @@ A web-based media library with end-to-end encryption: music for now, video later
 This repository is a flake. Its inputs, nixpkgs, e2ee-store and iroh-pipe (both following its nixpkgs), are locked in
 `flake.lock`, for this repository's own builds and checks only: hosts override nixpkgs with `follows`. A nightly
 workflow (`update-flake.yml`) moves nixpkgs to the newest commit of the stable release it tracks, or to the next stable
-release once that is tagged, and the other inputs to their newest commits, and commits that to `main` if every check passes.
+release once that is tagged, and the other inputs to their newest commits, commits that, and pushes that same commit
+to `main` if every check passes.
 
 ```sh
 nix develop              # the dev shell: node, Python with Playwright, Chromium, socat
