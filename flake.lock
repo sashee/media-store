@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797924876,
-        "narHash": "sha256-mSalFNvQ7ciE1taHluz9CZzIUyEkdBVXjWEr3Js4zGY=",
+        "lastModified": 1798190978,
+        "narHash": "sha256-a4g9Wm58koB82RAziihdza1XpruqMFG7OdSjDqzfO+k=",
         "owner": "sashee",
         "repo": "e2ee-store",
-        "rev": "f6c2dd841db7beae714b98681b9abae0b9da92f5",
+        "rev": "36e779cfbcee0aa361d9bee4d0de95607fec688a",
         "type": "github"
       },
       "original": {
@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797925062,
-        "narHash": "sha256-VrVvPk/DivqedrQ178oYV3q9sT2v/BUm3tQJkI9INfo=",
+        "lastModified": 1798184770,
+        "narHash": "sha256-VL2FwLy/shvKCDOuDvOsrVlLrJO8gl2dho7Rmg1X44o=",
         "owner": "sashee",
         "repo": "iroh-pipe",
-        "rev": "31f00342d353ff21d205d0812306775650a98eee",
+        "rev": "0df51d271b6446929329e86b16dc2fab67f49f9a",
         "type": "github"
       },
       "original": {
