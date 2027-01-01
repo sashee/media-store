@@ -111,13 +111,20 @@ def run(browser, backend: Backend, port: int) -> None:
     print("  ok    the same bytes in another package aren't sorted twice")
 
     # --- an album set after the upload moves its tracks
+    artists(page, "DJ Someone", "Tape One")
+    page.click("#play-all")
+    expect(page.locator("#playing-from")).to_have_text("Album · Tape One")
+    page.evaluate("document.getElementById('audio').pause()")
     home(page)
     open_package(page, "Mixtape")
     set_album(page, "package-albums", "DJ Someone / Tape One", "DJ Someone", "Tape Two")
     expect(page.locator("#notice")).to_contain_text("Set where the tracks of")
     assert albums(page, "package-albums") == ["DJ Someone / Tape Two"]
     assert artists(page, "DJ Someone") == ["Tape Two"]
-    print("  ok    an album set on the package's page moves its tracks, and the old album goes")
+    page.click("#playing-from")
+    expect(page.locator("#banner")).to_contain_text('"Album · Tape One" isn\'t in the library any more.')
+    assert names(page) == ["Tape Two"], names(page)  # the screen stays
+    print("  ok    an album set on the package's page moves its tracks, and the old album goes: the player says so")
 
     # --- an artist's albums, newest first, each with its year: from the tags, or set on a package's page
     home(page)
@@ -128,6 +135,7 @@ def run(browser, backend: Backend, port: int) -> None:
     expect(year_of(page, "Debut")).to_have_count(0)
     page.click("#play-all")
     expect(page.locator("#now-playing")).to_have_text("Late")  # in the order shown
+    expect(page.locator("#playing-from")).to_have_text("Artist · Band")
     page.evaluate("document.getElementById('audio').pause()")
     home(page)
     open_package(page, "Debut release")
@@ -143,6 +151,7 @@ def run(browser, backend: Backend, port: int) -> None:
     page.click("#play-all")
     expect(page.locator("#now-playing")).to_have_text("Opening")
     expect(page.locator("#now-artist")).to_have_text("Band")
+    expect(page.locator("#playing-from")).to_have_text("Album · Debut")
     expect(page.locator("#like")).to_have_attribute("aria-pressed", "false")
     page.click("#like")
     expect(page.locator("#like")).to_have_attribute("aria-pressed", "true")
@@ -175,10 +184,27 @@ def run(browser, backend: Backend, port: int) -> None:
     page.wait_for_selector("#likes-screen")
     print("  ok    a tap on the player's title opens the album the track is sorted into; back goes back")
 
+    # --- what it plays from, above the title: a tap opens it, whatever the screen
+    expect(page.locator("#playing-from")).to_have_text("♥ Likes")
+    home(page)
+    page.click("#playing-from")
+    page.wait_for_selector("#likes-screen")
+    artists(page, "Band", "Debut")
+    play_button(page, "02 Second.wav").click()
+    expect(page.locator("#playing-from")).to_have_text("Album · Debut")
+    page.evaluate("document.getElementById('audio').pause()")
+    home(page)
+    page.click("#playing-from")
+    expect(page.locator("#breadcrumbs .crumb").last).to_have_text("Debut")
+    page.go_back()
+    page.wait_for_selector("#home-screen")
+    print("  ok    the player says what it plays from, and a tap opens it")
+
     # --- only the liked ones of an album, or of an artist: Play likes, where there are any
     assert artists(page, "Band", "Debut") == ["01 Opening.wav", "02 Second.wav", "cover.jpg"]
     assert opinions(page) == {"01 Opening.wav": None, "02 Second.wav": "liked", "cover.jpg": None}, opinions(page)
     page.click("#play-liked")
+    expect(page.locator("#playing-from")).to_have_text("♥ Liked · Debut")
     expect(page.locator("#now-playing")).to_have_text("02 Second")
     page.click("#next")
     page.wait_for_timeout(300)

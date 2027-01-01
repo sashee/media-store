@@ -134,6 +134,7 @@ def run(browser, backend: Backend, port: int) -> None:
     play_button(page, "D four.wav").click()
     page.wait_for_function("() => { const a = document.getElementById('audio'); return a.currentTime > 0.2 && !a.paused; }", timeout=20_000)
     expect(page.locator("#now-playing")).to_have_text("D four")
+    expect(page.locator("#playing-from")).to_have_text(f"Upload · {PACKAGE}")
     duration = page.evaluate("document.getElementById('audio').duration")
     assert abs(duration - SECONDS) < 0.1, duration
     page.evaluate("document.getElementById('audio').currentTime = 1.5")
@@ -177,6 +178,7 @@ def run(browser, backend: Backend, port: int) -> None:
     assert not any(secret in page.evaluate("Object.values(localStorage).join(' ')") for secret in ["D four", PACKAGE, "uploads"])
     unlock(page)
     expect(page.locator("#now-playing")).to_have_text("D four")
+    expect(page.locator("#playing-from")).to_have_text(f"Upload · {PACKAGE}")
     page.wait_for_function("() => document.getElementById('audio').currentTime > 0")
     restored = page.evaluate("(({ paused, preload, currentTime }) => [paused, preload, currentTime])(document.getElementById('audio'))")
     assert restored[:2] == [True, "metadata"], restored
