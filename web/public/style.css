@@ -239,7 +239,7 @@ progress {
 
 /* The player, at the bottom of the window whatever the screen. */
 main {
-  padding-bottom: 10rem;
+  padding-bottom: 11.5rem;
 }
 
 #player {
@@ -250,6 +250,19 @@ main {
   padding: 0.5rem 1rem;
   background: Canvas;
   border-top: 1px solid var(--border);
+}
+
+#playing-from {
+  display: block;
+  max-width: 100%;
+  padding: 0 0 0.25rem;
+  border: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #open-album {

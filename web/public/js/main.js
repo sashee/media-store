@@ -26,6 +26,7 @@ import { aheadBytes, forgetReads, nearEnd, NEXT_START_BYTES, playingNow, startPl
 import { offer, readWhole } from "./saving.js";
 import { rangeResponse } from "./ranges.js";
 import { connectMediaSession, showTrack } from "./media-session.js";
+import { sourceLabel } from "./playing-from.js";
 import { after, nextRepeat, previous, queueOf, REPEAT_MODES, shuffleOrder, skipping, startOf, statusLine } from "./queue.js";
 import { formatRate, formatUsage, MINUTE_MS, plus, rate, recent, sampleOf, total } from "./traffic.js";
 import * as requestCounter from "./requests.js";
@@ -43,6 +44,7 @@ const lockButton = document.getElementById("lock");
 const settingsButton = document.getElementById("settings");
 const player = document.getElementById("player");
 const audio = document.getElementById("audio");
+const playingFrom = document.getElementById("playing-from");
 const nowPlaying = document.getElementById("now-playing");
 const nowArtist = document.getElementById("now-artist");
 
@@ -137,6 +139,7 @@ function setQueue(tracks, source) {
   listed = tracks;
   queueSource = source;
   order = null;
+  playingFrom.textContent = sourceLabel(source);
 }
 
 /** Whether this browser plays a type. */
@@ -373,14 +376,29 @@ async function toggleDislike() {
 }
 dislikeButton.addEventListener("click", () => toggleDislike().catch(showError));
 
-/** Opens the album below artists/ the track playing is sorted into (SPEC §7.1); on its screen already, shows it again. */
+/** Opens `place` from the player; on its screen already, shows it again. */
+const goFromPlayer = (place) => (JSON.stringify(history.state) === JSON.stringify(place) ? replace(place) : go(place));
+
+/** Opens what the queue was made from (SPEC §7.1): the likes, or its folder, unless that is gone since. */
+async function openPlayingFrom() {
+  const source = queueSource;
+  if (!source || !session) return;
+  if (source.kind === "likes") return goFromPlayer({ screen: "likes" });
+  // Looked up first, so a folder gone leaves the screen and the history as they are.
+  await flows.list(session, source.path).catch((error) => {
+    throw error instanceof TreeError && error.code === "not_found" ? new UserFacingError(`"${sourceLabel(source)}" isn't in the library any more.`) : error;
+  });
+  await goFromPlayer({ screen: "browser", path: source.path });
+}
+playingFrom.addEventListener("click", () => openPlayingFrom().catch(showError));
+
+/** Opens the album below artists/ the track playing is sorted into (SPEC §7.1). */
 async function openPlayingAlbum() {
   const track = playingTrack();
   if (!track || !session) return;
   const path = await albumOf(listing(), track);
   if (!path) throw new UserFacingError(`"${track.title}" isn't sorted into any album.`);
-  const place = { screen: "browser", path };
-  await (JSON.stringify(history.state) === JSON.stringify(place) ? replace(place) : go(place));
+  await goFromPlayer({ screen: "browser", path });
 }
 document.getElementById("open-album").addEventListener("click", () => openPlayingAlbum().catch(showError));
 

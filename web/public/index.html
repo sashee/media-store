@@ -24,6 +24,8 @@
     <main id="app"><p class="muted">Loading…</p></main>
     <!-- Outside #app, so playback goes on while other screens show. -->
     <footer id="player" hidden>
+      <!-- The album, artist, likes, … the queue was made from; a tap opens it. -->
+      <button type="button" id="playing-from" title="Open what this plays from"></button>
       <div class="now">
         <!-- A tap opens the track's album. -->
         <button type="button" id="open-album" title="Open the album">
